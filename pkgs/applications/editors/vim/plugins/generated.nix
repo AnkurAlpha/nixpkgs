@@ -6163,12 +6163,12 @@ final: prev: {
 
   fimloom-nvim = buildVimPlugin {
     pname = "fimloom.nvim";
-    version = "0.2.1-unstable-2026-12-22";
+    version = "0.2.1-unstable-2026-12-30";
     src = fetchFromGitHub {
       owner = "AnkurAlpha";
       repo = "fimloom.nvim";
-      rev = "791b3d1a56f4a1d7dfe6349e1dd63a776d72531f";
-      hash = "sha256-qQZyresFwe3FkpQ6zJb5FkB9UwqeM+nzEx3Uf7t5NO8=";
+      rev = "baaccc7960f5ca17429832df00402bc95faf7e62";
+      hash = "sha256-XTiRyvNFDbqEouRC6lmHZeLh5Mw0+DGPm1yjd2Os9mI=";
     };
     meta.homepage = "https://github.com/AnkurAlpha/fimloom.nvim/";
     meta.license = getLicenseFromSpdxId "MIT";
