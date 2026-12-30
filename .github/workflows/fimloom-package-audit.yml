@@ -1,0 +1,46 @@
+name: Audit FIMLoom Nixpkgs package
+on:
+  push:
+    branches:
+      - prepare/fimloom-nixpkgs-audit-20261230
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@3dc140bfc76c49fbd4dd958429132e3746bcb086
+        with:
+          enable_kvm: false
+          set_as_trusted_user: false
+      - name: Point the temporary input at the tested FIMLoom commit
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('pkgs/applications/editors/vim/plugins/vim-plugin-names')
+          text = path.read_text()
+          old = 'https://github.com/AnkurAlpha/fimloom.nvim/,main,'
+          new = 'https://github.com/AnkurAlpha/fimloom.nvim/,ec9dbf4d934b9915e58c294f397be5a5f8109866,'
+          assert text.count(old) == 1
+          path.write_text(text.replace(old, new))
+          PY
+      - name: Run the Nixpkgs Vim plugin updater
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          nix run .#vimPluginsUpdater -- --no-commit --proc 1 update fimloom-nvim
+          git restore -- pkgs/applications/editors/vim/plugins/vim-plugin-names
+      - name: Check the generated update
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          test "$(git diff --name-only | wc -l)" -eq 1
+          git diff --name-only | grep -Fx 'pkgs/applications/editors/vim/plugins/generated.nix'
+          git --no-pager diff -- pkgs/applications/editors/vim/plugins/generated.nix
+      - name: Build the updated Nixpkgs package
+        run: nix build --no-link --print-build-logs .#vimPlugins.fimloom-nvim
